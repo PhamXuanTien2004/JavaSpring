@@ -1,4 +1,4 @@
-package om.example.orderservice.dto.request;
+package com.example.orderservice.dto.request;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

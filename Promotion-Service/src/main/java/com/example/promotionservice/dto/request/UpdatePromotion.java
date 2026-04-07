@@ -18,15 +18,4 @@ public class UpdatePromotion {
     @NotNull
     private String code;
 
-    private String name;
-
-    private DiscountType discountType;
-
-    private Integer minOrderValue;
-
-    private Instant startDate;
-
-    private Instant endDate;
-
-    private Integer usageLimit;
 }

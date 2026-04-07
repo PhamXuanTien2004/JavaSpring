@@ -1,9 +1,7 @@
 package com.example.productservice.service.impl;
 
 import com.example.productservice.dto.request.CreateProductDto;
-import com.example.productservice.dto.request.ProductDto.FindByIdProductDto;
-import com.example.productservice.dto.request.ProductDto.ProductFilter;
-import com.example.productservice.dto.request.ProductDto.UpdateProductDto;
+import com.example.productservice.dto.request.ProductDto.*;
 import com.example.productservice.entity.Product;
 import com.example.productservice.exception.ApplicationException;
 import com.example.productservice.mapper.ProductMapper;
@@ -15,7 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -71,5 +72,33 @@ public class ProductServiceImpl implements ProductService {
         // Phai lam specification
         return productRepository.findByIdIn(productFilter.getIds());
 
+    }
+
+    @Override
+    @Transactional
+    public Boolean lock(LockProductRequest lockProductRequest) {
+        List<String> productIds = new ArrayList<>();
+        Map<String, Integer> productIdQuantityMap = new HashMap<>();
+
+        for (LockProductItem lockProductItem : lockProductRequest.getItems()) {
+
+            productIds.add(lockProductItem.getProductId());
+
+            productIdQuantityMap.put(lockProductItem.getProductId(), lockProductItem.getQuantity());
+        }
+
+
+        List<Product> products = productRepository.findByIdIn(productIds);
+
+        for( Product product : products){
+            Integer newStock = product.getStock() - productIdQuantityMap.get(product.getId());
+            if(newStock < 0){
+                throw new ApplicationException("Quantity out of stock");
+            }
+
+            product.setStock(newStock);
+        }
+        productRepository.saveAll(products);
+        return true;
     }
 }

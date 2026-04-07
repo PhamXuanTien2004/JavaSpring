@@ -57,17 +57,18 @@ public class PromotionServiceImpl implements PromotionService {
     }
 
     @Override
-    public Promotion update(UpdatePromotion dto) {
-        Promotion entity = promotionRepository.findByCode(dto.getCode());
+    public Boolean update(UpdatePromotion updatePromotion) {
+        Promotion entity = promotionRepository.findByCode(updatePromotion.getCode());
         if(entity == null){
             throw new RuntimeException("Promotion not found");
         }
-        entity.setName(dto.getName());
-        entity.setMinOrderValue(dto.getMinOrderValue());
-        entity.setStartDate(dto.getStartDate());
-        entity.setEndDate(dto.getEndDate());
-        entity.setUsageLimit(dto.getUsageLimit());
-        return promotionRepository.save(entity);
+        Integer usageLimitNow = entity.getUsageLimit() - 1;
+        if(usageLimitNow < 0){
+            throw new RuntimeException("Usage limit cannot be negative");
+        }
+        entity.setUsageLimit(usageLimitNow);
+        promotionRepository.save(entity);;
+        return true;
     }
 
 

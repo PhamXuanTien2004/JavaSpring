@@ -2,9 +2,7 @@ package com.example.orderservice.service.impl;
 
 import com.example.orderservice.clients.ProductClient;
 import com.example.orderservice.clients.PromotionClient;
-import com.example.orderservice.clients.dto.request.ProductFilter;
-import com.example.orderservice.clients.dto.request.PromotionFilter;
-import com.example.orderservice.clients.dto.request.PromotionUpdate;
+import com.example.orderservice.clients.dto.request.*;
 import com.example.orderservice.clients.dto.respone.ProductResponse;
 import com.example.orderservice.clients.dto.respone.ProductResponse;
 import com.example.orderservice.clients.dto.respone.PromotionResponse;
@@ -76,11 +74,13 @@ public class OrderServiceImpl implements OrderService {
 
         // Tinh tong gia
         int total = 0 ;
+        List<LockProductItem> lockProductItems = new ArrayList<>();
+        UpdatePromotion updatePromotion = new UpdatePromotion();
 
         List<OrderItem> orderItems = new ArrayList<>();
-        for (OrderItemDto orderItemDtor: orderItemDtos) {
+        for (OrderItemDto orderItemDto: orderItemDtos) {
 
-            ProductResponse productPrice = productPriceMap.get(orderItemDtor.getProductId());
+            ProductResponse productPrice = productPriceMap.get(orderItemDto.getProductId());
             if(productPrice == null) {
                 throw new ApplicationException("Product not found");
             }
@@ -91,14 +91,17 @@ public class OrderServiceImpl implements OrderService {
 
             OrderItem item = new OrderItem();
             item.setOrderId(savedOrder.getId());
-            item.setProductId(orderItemDtor.getProductId());
-            item.setQuantity(orderItemDtor.getQuantity());
+            item.setProductId(orderItemDto.getProductId());
+            item.setQuantity(orderItemDto.getQuantity());
             item.setPrice(productPrice.getPrice());
 
             orderItems.add(item);
             total += item.getPrice() * item.getQuantity();
+            lockProductItems.add(new LockProductItem(orderItemDto.getProductId(),orderItemDto.getQuantity()));
 
         }
+        productClient.lock(new LockProductRequest(lockProductItems));
+
         // Validate với promotion
         if (promotionResponse != null) {
             Instant now = Instant.now();
@@ -118,15 +121,8 @@ public class OrderServiceImpl implements OrderService {
         total -= total*promotionResponse.getDiscountValue()/100;
         orderItemRepository.saveAll(orderItems);
         savedOrder.setTotalAmount(total);
-
-        // Update UsageLimit trong Promotion
-
-        PromotionUpdate callUpdatePromotion = PromotionUpdate
-                .builder()
-                .code(createOrderDto.getCodePromotion())
-                .usageLimit(promotionResponse.getUsageLimit()-1)
-                .build();
-
+        updatePromotion.setCode(promotionResponse.getCode());
+        promotionClient.update(updatePromotion);
 
 
 

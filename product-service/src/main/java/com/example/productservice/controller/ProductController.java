@@ -3,6 +3,7 @@ package com.example.productservice.controller;
 import com.example.productservice.common.BaseResponse;
 import com.example.productservice.dto.request.CreateProductDto;
 import com.example.productservice.dto.request.ProductDto.FindByIdProductDto;
+import com.example.productservice.dto.request.ProductDto.LockProductRequest;
 import com.example.productservice.dto.request.ProductDto.ProductFilter;
 import com.example.productservice.dto.request.ProductDto.UpdateProductDto;
 import com.example.productservice.entity.Product;
@@ -19,11 +20,11 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/product")
+@RequestMapping("/api/v1/products")
 public class ProductController {
     private final ProductService productService;
 
-    @PostMapping("/create")
+    @PostMapping
     public ResponseEntity<BaseResponse<Product>> create(@Valid @RequestBody CreateProductDto createProductDto){
         return ResponseEntity.status(HttpStatus.CREATED).body(new BaseResponse<>(productService.create(createProductDto), "Created"));
     }
@@ -56,5 +57,11 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(productService.search(productFilter), "Success"));
 
     }
+
+    @PutMapping("/lock")
+    public ResponseEntity<BaseResponse<Boolean>> lock(@Valid @RequestBody LockProductRequest lockProductRequest){
+        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(productService.lock(lockProductRequest), "Locked"));
+    }
+
 }
 // CRUD product

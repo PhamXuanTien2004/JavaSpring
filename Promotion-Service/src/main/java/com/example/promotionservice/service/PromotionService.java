@@ -10,5 +10,5 @@ import java.util.List;
 public interface PromotionService {
     Promotion create (CreatePromotion createPromotion);
     Promotion search(PromotionFilter promotionFilter);
-    Promotion update (UpdatePromotion updatePromotion);
+    Boolean update (UpdatePromotion updatePromotion);
 }

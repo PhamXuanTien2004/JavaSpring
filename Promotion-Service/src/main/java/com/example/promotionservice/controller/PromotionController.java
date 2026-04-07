@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/promotion")
+@RequestMapping("/api/v1/promotions")
 public class PromotionController {
     private final PromotionService promotionService;
 
@@ -33,7 +33,7 @@ public class PromotionController {
     }
 
     @PutMapping("/update")
-    public ResponseEntity<BaseResponse<Promotion>> update(@Valid @RequestBody UpdatePromotion  updatePromotion) {
+    public ResponseEntity<BaseResponse<Boolean>> update(@Valid @RequestBody UpdatePromotion  updatePromotion) {
         return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(promotionService.update(updatePromotion), "Updated successfully"));
     }
 
