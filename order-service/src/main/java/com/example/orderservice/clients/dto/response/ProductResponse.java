@@ -1,4 +1,4 @@
-package com.example.orderservice.clients.dto.respone;
+package com.example.orderservice.clients.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

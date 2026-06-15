@@ -1,4 +1,4 @@
-package com.example.orderservice.clients.dto.respone;
+package com.example.orderservice.clients.dto.response;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -26,10 +26,14 @@ public class PromotionResponse {
 
     @NotNull
     private Integer discountValue;
+    @NotNull
+    private String discountType;
 
     @NotNull
     private Instant endDate;
 
     @NotNull
     private Integer usageLimit;
+
+
 }
