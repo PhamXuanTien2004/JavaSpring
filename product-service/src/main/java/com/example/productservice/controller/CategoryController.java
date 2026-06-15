@@ -41,10 +41,4 @@ public class CategoryController {
         return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(updatedNameCategory, "Price updated successfully"));
     }
 
-//    @DeleteMapping("/delete/{id}")
-//    public ResponseEntity<BaseResponse<Product>> deleteById(@PathVariable String id){
-//        FindByIdProductDto findByIdProductDto = new FindByIdProductDto(id);
-//        Product product = productService.deleteById(findByIdProductDto);
-//        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(product, "Success"));
-//    }
 }

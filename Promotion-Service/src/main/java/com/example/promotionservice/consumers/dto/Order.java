@@ -1,4 +1,4 @@
-package com.example.inventoryservice.consumers.dto;
+package com.example.promotionservice.consumers.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
@@ -17,4 +17,6 @@ public class Order {
     private String status;
 
     private Integer totalAmount;
+
+    private String promotionCode;
 }

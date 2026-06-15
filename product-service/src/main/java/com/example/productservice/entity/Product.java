@@ -22,8 +22,6 @@ public class Product extends BaseEntity{
 
     private int price;
 
-    private int stock;
-
     @Column(name = "category_id")
     private String categoryId;
 }

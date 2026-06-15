@@ -2,6 +2,7 @@ package com.example.promotionservice.controller;
 
 import com.example.promotionservice.common.BaseResponse;
 import com.example.promotionservice.dto.request.CreatePromotion;
+import com.example.promotionservice.dto.request.LockPromotion;
 import com.example.promotionservice.dto.request.PromotionFilter;
 import com.example.promotionservice.dto.request.UpdatePromotion;
 import com.example.promotionservice.entity.Promotion;
@@ -35,6 +36,11 @@ public class PromotionController {
     @PutMapping("/update")
     public ResponseEntity<BaseResponse<Boolean>> update(@Valid @RequestBody UpdatePromotion  updatePromotion) {
         return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(promotionService.update(updatePromotion), "Updated successfully"));
+    }
+
+    @PutMapping("/lock")
+    public ResponseEntity<BaseResponse<Boolean>> lock(@Valid @RequestBody LockPromotion lockPromotion){
+        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(promotionService.lock(lockPromotion), "Locked"));
     }
 
 }

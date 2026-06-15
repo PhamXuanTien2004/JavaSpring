@@ -14,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class Order extends BaseEntity{
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
     @Column(name = "customer_id")
@@ -24,5 +24,8 @@ public class Order extends BaseEntity{
 
     @Column(name = "total_amount")
     private Integer totalAmount;
+
+    @Column(name = "promotion_code")
+    private String promotionCode;
 
 }

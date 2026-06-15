@@ -25,7 +25,4 @@ public class CreateOrderDto {
     private List<OrderItemDto> orderItems;
 
     private String codePromotion;
-
-    @NotNull
-    private Integer totalAmount;
 }

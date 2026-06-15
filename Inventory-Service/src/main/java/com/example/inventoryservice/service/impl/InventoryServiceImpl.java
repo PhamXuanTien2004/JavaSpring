@@ -2,12 +2,16 @@ package com.example.inventoryservice.service.impl;
 
 import com.example.inventoryservice.dto.request.*;
 import com.example.inventoryservice.entity.Inventory;
+import com.example.inventoryservice.event.InventoryLockEvent;
 import com.example.inventoryservice.exception.ApplicationException;
 import com.example.inventoryservice.mapper.InventoryMapper;
 import com.example.inventoryservice.repository.InventoryRepository;
 import com.example.inventoryservice.service.InventoryService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -28,6 +32,7 @@ public class InventoryServiceImpl implements InventoryService {
     private final InventoryMapper inventoryMapper;
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final RedissonClient redissonClient;
+    private final ObjectMapper objectMapper;
 
     @Override
     public Inventory create (CreateInventoryDto createInventoryDto) {
@@ -42,8 +47,8 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public Inventory findById (FindByIdInventoryDto findByIdInventoryDto){
-        Inventory inventory = inventoryRepository.findById(findByIdInventoryDto.getId())
-                .orElseThrow(() -> new ApplicationException("Inventory not found with id: " + findByIdInventoryDto.getId()));
+        Inventory inventory = inventoryRepository.findById(findByIdInventoryDto.getProductId())
+                .orElseThrow(() -> new ApplicationException("Inventory not found with id: " + findByIdInventoryDto.getProductId()));
         if(inventory.getIsDeleted() == Boolean.TRUE){
             throw new ApplicationException("Inventory has been deleted");
         }
@@ -53,8 +58,8 @@ public class InventoryServiceImpl implements InventoryService {
     @Transactional
     @Override
     public Inventory updateStock(UpdateInventoryDto updateInventoryDto) {
-        Inventory inventory = inventoryRepository.findById(updateInventoryDto.getId())
-                .orElseThrow(() -> new ApplicationException("Inventory not found with id: " + updateInventoryDto.getId()));
+        Inventory inventory = inventoryRepository.findById(updateInventoryDto.getProductId())
+                .orElseThrow(() -> new ApplicationException("Inventory not found with id: " + updateInventoryDto.getProductId()));
         inventory.setLastmodifiedDate(Instant.now());
         inventory.setStock(updateInventoryDto.getStock());
 
@@ -65,8 +70,8 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public Inventory deleteById(FindByIdInventoryDto findByIdInventoryDto) {
-        Inventory deleteInventory = inventoryRepository.findById(findByIdInventoryDto.getId())
-                .orElseThrow(() -> new ApplicationException("Inventory not found with id: " + findByIdInventoryDto.getId()));
+        Inventory deleteInventory = inventoryRepository.findById(findByIdInventoryDto.getProductId())
+                .orElseThrow(() -> new ApplicationException("Inventory not found with id: " + findByIdInventoryDto.getProductId()));
         deleteInventory.setIsDeleted(true);
         deleteInventory.setLastmodifiedDate(Instant.now());
         return inventoryRepository.save(deleteInventory);
@@ -74,21 +79,18 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public List<Inventory> search(InventoryFilter filter) {
+
         Specification<Inventory> spec = (root, query, cb) -> {
+
             List<Predicate> predicates = new ArrayList<>();
-            if (filter.getId() != null && !filter.getId().isEmpty()) {
-                predicates.add(cb.equal(root.get("id"), filter.getId()));
-            }
+
             if (filter.getIds() != null && !filter.getIds().isEmpty()) {
-                predicates.add(root.get("id").in(filter.getIds()));
+
+                predicates.add(
+                        root.get("productId").in(filter.getIds())
+                );
             }
 
-            if (filter.getStock() > 0) {
-                predicates.add(cb.equal(root.get("stock"), filter.getStock()));
-            }
-            if (filter.getProductId() != null && !filter.getProductId().isEmpty()) {
-                predicates.add(cb.equal(root.get("categoryId"), filter.getProductId()));
-            }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
@@ -97,35 +99,22 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional
+    @SneakyThrows(JsonProcessingException.class)
     public Boolean lock(LockInventoryRequest lockInventoryRequest) {
         List<String> inventoryIds = new ArrayList<>();
         Map<String, Integer> inventoryIdQuantityMap = new HashMap<>();
 
         for (LockInventoryItem lockInventoryItem : lockInventoryRequest.getItems()) {
-            inventoryIds.add(lockInventoryItem.getProductId());
-            inventoryIdQuantityMap.put(lockInventoryItem.getInventoryId(), lockInventoryItem.getQuantity());
+            if (lockInventoryItem.getInventoryId() == null) {
+                continue;
+            }
+            inventoryIds.add(lockInventoryItem.getInventoryId());
+            inventoryIdQuantityMap.put(lockInventoryItem.getInventoryId(), lockInventoryItem.getStock());
         }
 
 
-//        Log DB
-//        log.info("Start lock products : {}", productIds);
-//        List<Product> products = productRepository.findByIdInForUpdate(productIds);
-//        try{
-//            Thread.sleep(5000);
-//        } catch (InterruptedException e) {
-//            throw new RuntimeException(e);
-//        }
-//        for( Product product : products){
-//            Integer newStock = product.getStock() - productIdQuantityMap.get(product.getId());
-//            if(newStock < 0){
-//                throw new ApplicationException("Quantity out of stock");
-//            }
-//
-//            product.setStock(newStock);
-//        }
-
-        Collections.sort(productIds);
-        String lockKey = "lock:products:" + String.join(",", productIds);
+        Collections.sort(inventoryIds);
+        String lockKey = "lock:inventorys:" + String.join(",", inventoryIds);
 
         RLock lock = redissonClient.getLock(lockKey);
 
@@ -133,38 +122,38 @@ public class InventoryServiceImpl implements InventoryService {
             // Cố gắng lấy lock trong 10s - Dữ lock trong 5s
             // Nếu sau 10s đợi k có lock sẽ báo lỗi
             // Sau 5s nếu không xử lý được sẽ mt lock
-            if (lock.tryLock(10, 5, TimeUnit.SECONDS)) {
-                log.info("Lock products : {}", productIds);
-                List<Product> products = productRepository.findByIdIn(productIds);
-                for( Product product : products){
-                    Integer newStock = product.getStock() - productIdQuantityMap.get(product.getId());
+            if (lock.tryLock(20, 30, TimeUnit.SECONDS)) {
+                log.info("Lock inventorys : {}", inventoryIds);
+                List<Inventory> inventorys = inventoryRepository.findByProductIdIn(inventoryIds);
+                for( Inventory inventory : inventorys){
+                    Integer newStock = inventory.getStock() - inventoryIdQuantityMap.get(inventory.getProductId());
                     if(newStock < 0){
                         throw new ApplicationException("Quantity out of stock");
                     }
 
-                    product.setStock(newStock);
+                    inventory.setStock(newStock);
                 }
-                productRepository.saveAll(products);
+                inventoryRepository.saveAll(inventorys);
             }
 
         } catch (Exception e) {
-            log.error("Lock product error {}", e.getMessage());
+            log.error("Lock inventory error {}", e.getMessage());
         } finally {
             if(lock.isHeldByCurrentThread()){
                 lock.unlock();
             }
         }
-        return true;
 
 
         // kafka
-//        ProductLockEvent productLockEvent = productMapper.toEvent(lockProductRequest);
-//        productLockEvent.setOrderId(lockProductRequest.getOrderId());
-//        kafkaTemplate.send("product_locked", productLockEvent);
-//        log.info("Locked product success to product_locked: [{}]", productLockEvent);
-//
-//        productRepository.saveAll(products);
-//        return true;
+        InventoryLockEvent inventoryLockEvent = inventoryMapper.toEvent(lockInventoryRequest);
+        inventoryLockEvent.setOrderId(lockInventoryRequest.getOrderId());
+        String message = objectMapper.writeValueAsString(inventoryLockEvent);
+        kafkaTemplate.send("product_locked", inventoryLockEvent);
+        log.info("Locked product success to product_locked: [{}]", inventoryLockEvent);
+
+
+        return true;
     }
 }
 

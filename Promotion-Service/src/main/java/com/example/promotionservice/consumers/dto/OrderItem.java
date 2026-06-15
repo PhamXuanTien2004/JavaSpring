@@ -1,4 +1,4 @@
-package com.example.inventoryservice.consumers.dto;
+package com.example.promotionservice.consumers.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;

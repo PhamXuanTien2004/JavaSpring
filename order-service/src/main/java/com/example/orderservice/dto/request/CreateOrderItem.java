@@ -1,5 +1,6 @@
 package com.example.orderservice.dto.request;
 
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -12,9 +13,11 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateOrderItem {
-    @NotEmpty
+    private String orderId;
+
     private String productId;
 
-    @NotNull
+    private Integer price;
+
     private Integer quantity;
 }

@@ -7,11 +7,14 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
+@Repository
+public interface InventoryRepository extends JpaRepository<Inventory, String>, JpaSpecificationExecutor<Inventory> {
 
-public interface ProductRepository extends JpaRepository<Inventory, String>, JpaSpecificationExecutor<Inventory> {
-    List<Inventory> findByIdIn(List<String> ids);
+    List<Inventory> findByProductIdIn(List<String> productIds);
+
 
 //    @Lock(LockModeType.PESSIMISTIC_WRITE)
 //    @Query("select p from inventory p where p.id in :ids") // select * form products where id in (:ids) for update

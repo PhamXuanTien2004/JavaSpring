@@ -24,8 +24,10 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ApplicationException.class)
-    public ResponseEntity<BaseResponse<Object>> handleApplicationException(ApplicationException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new BaseResponse<>(null, ex.getMessage()));
+    public ResponseEntity<?> handleAppException(ApplicationException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
     }
 
 //    @ExceptionHandler(RuntimeException.class)

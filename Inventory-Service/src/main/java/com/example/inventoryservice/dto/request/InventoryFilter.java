@@ -1,5 +1,6 @@
 package com.example.inventoryservice.dto.request;
 
+import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,11 +13,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class InventoryFilter {
-    private String id;
-
     private List<String> ids;
 
-    private int stock;
-
-    private String productId;
 }

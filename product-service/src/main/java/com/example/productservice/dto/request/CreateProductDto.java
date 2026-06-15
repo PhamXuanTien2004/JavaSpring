@@ -21,8 +21,6 @@ public class CreateProductDto {
     @Positive
     private Integer price;
 
-    @NotNull
-    private Integer stock;
 
     @NotEmpty
     private String categoryId;

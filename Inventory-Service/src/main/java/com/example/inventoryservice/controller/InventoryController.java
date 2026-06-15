@@ -35,11 +35,11 @@ public class InventoryController {
         return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(inventory, "Success"));
     }
 
-    @PatchMapping("/update-price")
+    @PatchMapping("/update-stock")
     public ResponseEntity<BaseResponse<Inventory>> updatePrice(@Valid @RequestBody UpdateInventoryDto updateInventoryDto){
-        Inventory updatedInventory = inventoryService.updatePrice(updateInventoryDto);
+        Inventory updatedInventory = inventoryService.updateStock(updateInventoryDto);
 
-        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(updatedPInventory, "Price updated successfully"));
+        return ResponseEntity.status(HttpStatus.OK).body(new BaseResponse<>(updatedInventory, "Price updated successfully"));
     }
 
     @DeleteMapping("/delete/{id}")

@@ -4,6 +4,7 @@ import com.example.productservice.dto.request.CategoryDto.CreateCategoryDto;
 import com.example.productservice.dto.request.CategoryDto.FindByIdCategoryDto;
 import com.example.productservice.dto.request.CategoryDto.UpdateNameCategoryDto;
 import com.example.productservice.entity.Category;
+import com.example.productservice.exception.ApplicationException;
 import com.example.productservice.mapper.CategoryMapper;
 import com.example.productservice.repository.CategoryRepository;
 import com.example.productservice.service.CategoryService;
@@ -30,9 +31,9 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public Category findById(FindByIdCategoryDto findByIdCategoryDto) {
         Category category = categoryRepository.findById(findByIdCategoryDto.getId())
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + findByIdCategoryDto.getId()));
+                .orElseThrow(() -> new ApplicationException("Category not found with id: " + findByIdCategoryDto.getId()));
         if(category.getIsDeleted() == true){
-            throw new RuntimeException("Category has been deleted");
+            throw new ApplicationException("Category has been deleted");
         }
         return category;
     }
@@ -40,13 +41,13 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public Category updateName(UpdateNameCategoryDto updateNameCategoryDto) {
         Category category = categoryRepository.findById(updateNameCategoryDto.getId())
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + updateNameCategoryDto.getId()));
+                .orElseThrow(() -> new ApplicationException("Category not found with id: " + updateNameCategoryDto.getId()));
         if (category.getIsDeleted() == true) {
-            throw new RuntimeException("Category has been deleted");
+            throw new ApplicationException("Category has been deleted");
         }
 
-        if (category.getName().equals(updateNameCategoryDto.getName())) {
-            throw new RuntimeException("Category name already exists");
+        if(categoryRepository.existsByName(updateNameCategoryDto.getName())){
+            throw new ApplicationException("Category name already exists");
         }
         category.setName(updateNameCategoryDto.getName());
 
@@ -56,9 +57,9 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public Category deleteById(FindByIdCategoryDto findByIdCategoryDto) {
         Category category = categoryRepository.findById(findByIdCategoryDto.getId())
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + findByIdCategoryDto.getId()));
+                .orElseThrow(() -> new ApplicationException("Category not found with id: " + findByIdCategoryDto.getId()));
         if(category.getIsDeleted() == true){
-            throw new RuntimeException("Category has been deleted");
+            throw new ApplicationException("Category has been deleted");
         }
         category.setIsDeleted(true);
         category.setLastmodifiedBy("admin3");

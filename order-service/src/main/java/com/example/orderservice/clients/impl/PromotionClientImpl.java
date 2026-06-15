@@ -1,9 +1,9 @@
 package com.example.orderservice.clients.impl;
 
 import com.example.orderservice.clients.PromotionClient;
+import com.example.orderservice.clients.dto.request.LockPromotionRequest;
 import com.example.orderservice.clients.dto.request.PromotionFilter;
-import com.example.orderservice.clients.dto.request.UpdatePromotion;
-import com.example.orderservice.clients.dto.respone.PromotionResponse;
+import com.example.orderservice.clients.dto.response.PromotionResponse;
 import com.example.orderservice.common.BaseResponse;
 import com.example.orderservice.exception.ApplicationException;
 import lombok.RequiredArgsConstructor;
@@ -37,11 +37,11 @@ public class PromotionClientImpl implements PromotionClient {
     }
 
     @Override
-    public Boolean update(UpdatePromotion  updatePromotion) {
+    public Boolean lock(LockPromotionRequest  lockPromotionRequest) {
         BaseResponse<Boolean> response = webClientBuilder.build()
                 .put()
-                .uri(promotionUri+"/update")
-                .bodyValue(updatePromotion)
+                .uri(promotionUri+"/lock")
+                .bodyValue(lockPromotionRequest)
                 .retrieve()
                 .bodyToMono(new ParameterizedTypeReference<BaseResponse<Boolean>>() {
                 })

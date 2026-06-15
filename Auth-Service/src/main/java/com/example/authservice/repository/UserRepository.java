@@ -1,4 +1,8 @@
 package com.example.authservice.repository;
 
-public interface UserRepository {
+import com.example.authservice.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+public interface UserRepository extends JpaRepository<User, String>, JpaSpecificationExecutor<User> {
 }

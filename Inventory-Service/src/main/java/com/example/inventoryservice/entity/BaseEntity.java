@@ -1,4 +1,4 @@
-package com.example.productservice.entity;
+package com.example.inventoryservice.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

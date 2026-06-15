@@ -10,9 +10,10 @@ import lombok.Setter;
 @Setter
 @Table(name = "order_items")
 @NoArgsConstructor
-public class OrderItem extends BaseEntity{
+public class OrderItem extends BaseEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID) // Thay IDENTITY bằng UUID
+    @Column(name = "id", length = 36, nullable = false)
     private String id;
 
     @Column(name = "order_id")

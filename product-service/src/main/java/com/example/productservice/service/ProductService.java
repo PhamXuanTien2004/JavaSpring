@@ -15,5 +15,5 @@ public interface ProductService {
     Product updatePrice(UpdateProductDto updateProductDto);
     Product deleteById (FindByIdProductDto findByIdProductDto);
     List<Product> search(ProductFilter productFilter);
-    Boolean lock(LockProductRequest  lockProductRequest);
+//    Boolean lock(LockProductRequest  lockProductRequest);
 }

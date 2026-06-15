@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    username: root
+    password: "123456789"
+    url: jdbc:mysql://localhost:3306/auth_service
+
+keycloak:
+  auth-service-url: http://localhost:8080
+  realm: dtn2508
+  resource: backend
+  credentials:
+    secret: "AiQzIiwOqlwobKDfGXjplP5nopACxm3D"
+
+server:
+  port: 8189
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
